@@ -50,6 +50,12 @@ mają pierwszeństwo przed wartościami z `.env`.
 Podaj klucz w nagłówku `X-API-Key` przy `POST /predict`. Brak klucza lub błędna
 wartość zwraca `401`. `GET /healthz` jest publiczny.
 
+W trybie `sql` aplikacja przy starcie tworzy przez SQLAlchemy tabelę `predictions`
+w bazie wskazanej przez `DATABASE_URL`. Katalog nadrzędny pliku SQLite musi istnieć.
+Rekord zawiera czas zapisu w UTC, znormalizowane cechy, etykietę,
+prawdopodobieństwo klasy pozytywnej i wersję modelu. W trybie `disabled` API działa
+bez otwierania bazy.
+
 ## Minimalny zakres weryfikacji
 
 - `/healthz`: działa bez tokenu; zawiera status, wersję modelu, tryb persistence.
