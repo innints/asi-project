@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -6,6 +7,11 @@ from fastapi import FastAPI
 from asi_project.api.config import ApiSettings, get_settings
 from asi_project.api.routes import health_router, predict_router
 from asi_project.model_package import load_model_package
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(message)s",
+)
 
 
 @asynccontextmanager
