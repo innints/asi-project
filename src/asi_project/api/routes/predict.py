@@ -1,12 +1,18 @@
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
+from asi_project.api.auth import require_api_key
 from asi_project.api.schemas.predict import PredictRequest, PredictResponse
 from asi_project.api.services.inference import run_prediction
 
 router = APIRouter(tags=["prediction"])
 
 
-@router.post("/predict", response_model=PredictResponse, status_code=status.HTTP_200_OK)
+@router.post(
+    "/predict",
+    response_model=PredictResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_api_key)],
+)
 def predict(request: PredictRequest, http_request: Request) -> PredictResponse:
     """Validate input, run loaded model inference, and return label + positive probability."""
     model = getattr(http_request.app.state, "model", None)

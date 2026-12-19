@@ -47,6 +47,9 @@ mają pierwszeństwo przed wartościami z `.env`.
 | `DATABASE_URL` | Adres bazy używany w trybie `sql`. |
 | `PORT` | Port usługi przekazywany do polecenia uruchamiającego Uvicorn. |
 
+Podaj klucz w nagłówku `X-API-Key` przy `POST /predict`. Brak klucza lub błędna
+wartość zwraca `401`. `GET /healthz` jest publiczny.
+
 ## Minimalny zakres weryfikacji
 
 - `/healthz`: działa bez tokenu; zawiera status, wersję modelu, tryb persistence.
