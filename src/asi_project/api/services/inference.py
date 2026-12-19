@@ -2,10 +2,11 @@ import json
 import logging
 import time
 from datetime import UTC, datetime
-from typing import Any, Protocol
+from typing import Any
 
 import pandas as pd
 
+from asi_project.api.repository import DisabledPredictionRepository, PredictionRepository
 from asi_project.api.schemas.predict import PredictRequest, PredictResponse
 from asi_project.data import normalize_input
 
@@ -50,12 +51,6 @@ ALLOWED_FEATURES: list[str] = [
 ]
 
 
-class PredictionRepository(Protocol):
-    """Optional repository contract for saving predictions."""
-
-    def save_prediction(self, payload: dict[str, Any]) -> None: ...
-
-
 def _scalar(value: Any) -> Any:
     return value.item() if hasattr(value, "item") else value
 
@@ -95,6 +90,11 @@ def run_prediction(
     repository: PredictionRepository | None = None,
 ) -> PredictResponse:
     """Normalize input with asi_project.data.normalize_input, run predict/predict_proba, optionally save."""
+    if persistence_mode == "disabled":
+        repository = DisabledPredictionRepository()
+    elif repository is None:
+        raise RuntimeError("SQL prediction repository is not configured")
+
     raw = request.model_dump(by_alias=True)
     feature_order = metadata.get("features") or ALLOWED_FEATURES
 
@@ -124,15 +124,14 @@ def run_prediction(
         model_version=model_version,
     )
 
-    if persistence_mode == "sql" and repository is not None:
-        repository.save_prediction(
-            {
-                "features": features_df.to_dict(orient="records")[0],
-                "label": response.label,
-                "positive_probability": response.positive_probability,
-                "model_version": response.model_version,
-            }
-        )
+    repository.save_prediction(
+        {
+            "features": features_df.to_dict(orient="records")[0],
+            "label": response.label,
+            "positive_probability": response.positive_probability,
+            "model_version": response.model_version,
+        }
+    )
     latency_ms = (time.perf_counter() - started) * 1000
     _log_prediction_json(
         model_version=model_version,
