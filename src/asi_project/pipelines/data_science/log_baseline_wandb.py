@@ -15,10 +15,16 @@ def main() -> None:
     wandb_cfg = params["wandb"]
     metrics = metrics_report["metrics"]
     cm = metrics["confusion_matrix"]
+    logreg_cfg = params.get("logistic_regression", {})
 
     config = {
         "model_type": "baseline",
+        "model_class": "LogisticRegression",
         "split": metrics_report["split"],
+        "model_params": {
+            "random_state": logreg_cfg.get("random_state"),
+            "max_iter": logreg_cfg.get("max_iter"),
+        },
         "git_sha": get_git_sha(),
         "data_fingerprint": get_data_fingerprint(),
     }
