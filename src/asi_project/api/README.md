@@ -33,6 +33,20 @@ Po zaimplementowaniu aplikacji zespół uruchamia Uvicorn na porcie ustawianym p
 `PORT` oraz wykonuje wspólny smoke test opisany w `SPRINT_4.md`. Nazwę modułu
 aplikacji ustala zespół; scaffold nie zawiera gotowego `app.py`.
 
+## Konfiguracja
+
+Skopiuj `.env.example` do `.env` w katalogu głównym repozytorium. Zmienne środowiskowe
+mają pierwszeństwo przed wartościami z `.env`.
+
+| Zmienna | Znaczenie |
+|---|---|
+| `API_KEY` | Klucz dostępu do predykcji. Ustaw własną wartość w lokalnym `.env`. |
+| `MODEL_PATH` | Ścieżka do katalogu z pakietem modelu. |
+| `MODEL_VERSION` | Wersja zwracana przez API. Wartość `unknown` wybiera `git_sha` z metadanych. |
+| `PERSISTENCE_MODE` | `disabled` lub `sql`. |
+| `DATABASE_URL` | Adres bazy używany w trybie `sql`. |
+| `PORT` | Port usługi przekazywany do polecenia uruchamiającego Uvicorn. |
+
 ## Minimalny zakres weryfikacji
 
 - `/healthz`: działa bez tokenu; zawiera status, wersję modelu, tryb persistence.
