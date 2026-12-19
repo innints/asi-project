@@ -1,9 +1,38 @@
+import json
+import logging
+import time
+from datetime import UTC, datetime
 from typing import Any, Protocol
 
 import pandas as pd
 
 from asi_project.api.schemas.predict import PredictRequest, PredictResponse
 from asi_project.data import normalize_input
+
+logger = logging.getLogger("asi_project.api.inference")
+
+
+def _log_prediction_json(
+    *,
+    model_version: str,
+    persistence_mode: str,
+    label: int | str,
+    positive_probability: float,
+    latency_ms: float,
+    feature_count: int,
+) -> None:
+    payload = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        "event": "prediction",
+        "model_version": model_version,
+        "persistence_mode": persistence_mode,
+        "feature_count": feature_count,
+        "label": label,
+        "positive_probability": positive_probability,
+        "latency_ms": round(latency_ms, 2),
+    }
+    logger.info(json.dumps(payload, ensure_ascii=False))
+
 
 ALLOWED_FEATURES: list[str] = [
     "Call Failure",
@@ -76,6 +105,8 @@ def run_prediction(
     features_df = pd.DataFrame([{col: raw[col] for col in feature_order}], columns=feature_order)
     features_df = normalize_input(features_df)
 
+    started = time.perf_counter()  # json
+
     raw_pred = model.predict(features_df)
     if isinstance(raw_pred, pd.DataFrame):
         label = _scalar(raw_pred.iloc[0, 0])
@@ -102,5 +133,14 @@ def run_prediction(
                 "model_version": response.model_version,
             }
         )
+    latency_ms = (time.perf_counter() - started) * 1000
+    _log_prediction_json(
+        model_version=model_version,
+        persistence_mode=persistence_mode,
+        label=response.label,
+        positive_probability=response.positive_probability,
+        latency_ms=latency_ms,
+        feature_count=len(feature_order),
+    )  # json
 
     return response
