@@ -22,6 +22,7 @@ SAMPLE_PAYLOAD = {
     "Age": 30,
 }
 
+
 def main() -> None:
     with urllib.request.urlopen(f"{BASE_URL}/healthz", timeout=10) as resp:
         assert resp.status == 200, f"/healthz returned {resp.status}"

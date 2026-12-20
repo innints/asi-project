@@ -1,4 +1,5 @@
 import secrets
+
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 
 from asi_project.api.schemas.predict import PredictRequest, PredictResponse
@@ -6,7 +7,11 @@ from asi_project.api.services.inference import run_prediction
 
 router = APIRouter(tags=["prediction"])
 
-def verify_api_key(request: Request, x_api_key: str | None = Header(default=None, alias = "X-API-Key"),) -> None:
+
+def verify_api_key(
+    request: Request,
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+) -> None:
     settings = getattr(request.app.state, "settings", None)
     configured = settings.api_key.get_secret_value() if (settings and settings.api_key) else None
 
@@ -14,10 +19,17 @@ def verify_api_key(request: Request, x_api_key: str | None = Header(default=None
         return
 
     if not x_api_key or not secrets.compare_digest(x_api_key, configured):
-        raise HTTPException(status_code= status.HTTP_401_UNAUTHORIZED, detail="Missing or inavlids api key")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing or inavlids api key"
+        )
 
 
-@router.post("/predict", response_model=PredictResponse, status_code=status.HTTP_200_OK, dependencies= [Depends(verify_api_key)],)
+@router.post(
+    "/predict",
+    response_model=PredictResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_api_key)],
+)
 def predict(request: PredictRequest, http_request: Request) -> PredictResponse:
     """Validate input, run loaded model inference, and return label + positive probability."""
     model = getattr(http_request.app.state, "model", None)

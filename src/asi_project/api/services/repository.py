@@ -12,7 +12,9 @@ def path_from_url_sql(databaseUrl: str) -> str:
     if databaseUrl.startswith("sqlite:///"):
         return databaseUrl[len("sqlite:///") :]
 
-    raise ValueError(f"The database url scheme is unsupported for sqlite repositoriy: {databaseUrl}")
+    raise ValueError(
+        f"The database url scheme is unsupported for sqlite repositoriy: {databaseUrl}"
+    )
 
 
 class PredictionRepositoryForSQLite:
@@ -39,7 +41,6 @@ class PredictionRepositoryForSQLite:
                 """
             )
             conn.commit()
-
 
     def save_prediction(self, payload: dict[str, Any]) -> None:
         with self._connect() as conn:

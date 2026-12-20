@@ -2,12 +2,11 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from asi_project.api.services.repository import PredictionRepositoryForSQLite
-
 from fastapi import FastAPI
 
 from asi_project.api.config import ApiSettings, get_settings
 from asi_project.api.routes import health_router, predict_router
+from asi_project.api.services.repository import PredictionRepositoryForSQLite
 from asi_project.model_package import load_model_package
 
 logging.basicConfig(
@@ -31,7 +30,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         else str(metadata.get("git_sha", "unknown"))
     )
 
-    if settings.persistence_mode =="sql":
+    if settings.persistence_mode == "sql":
         app.state.prediction_repository = PredictionRepositoryForSQLite(settings.database_url)
     else:
         app.state.prediction_repository = None
