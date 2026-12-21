@@ -15,12 +15,15 @@ def verify_api_key(
     settings = getattr(request.app.state, "settings", None)
     configured = settings.api_key.get_secret_value() if (settings and settings.api_key) else None
 
-    if not configured:
-        return
-
-    if not x_api_key or not secrets.compare_digest(x_api_key, configured):
+    if (
+        not configured
+        or not x_api_key
+        or not secrets.compare_digest(x_api_key.encode("utf-8"), configured.encode("utf-8"))
+    ):
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing or inavlids api key"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing API key",
+            headers={"WWW-Authenticate": "APIKey"},
         )
 
 
